@@ -513,6 +513,30 @@ class PackageRepository(object):
         """
         raise NotImplementedError
 
+    def create_artifact(self, variant_resource):
+        """Publish a newly-installed variant's payload to backing storage.
+
+        This is the write-side counterpart to the read-side ``cache_variant``
+        hook. It is called immediately after a variant has been installed into
+        this repository (see ``install_variant``), and receives the
+        newly-installed `VariantResource`.
+
+        The default implementation is a NO-OP: the standard filesystem
+        repository already stores variant payloads in place during install, so
+        there is nothing further to publish.
+
+        Object-store backed repositories (S3, GCS, etc) can override this to
+        package the installed variant's payload (e.g. tar+gzip its payload
+        root) and push it to remote storage under a key derived from the
+        variant. A corresponding read hook (``cache_variant``) would pull the
+        artifact back down on demand.
+
+        Args:
+            variant_resource (`VariantResource`): The variant that was just
+                installed into this repository.
+        """
+        pass
+
     def _uid(self) -> tuple:
         """Unique identifier implementation.
 

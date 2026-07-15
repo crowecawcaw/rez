@@ -958,6 +958,12 @@ class FileSystemPackageRepository(PackageRepository):
             with self._lock_package(variant_name, variant_version):
                 variant = _create_variant()
 
+            # Write-side hook: give object-store backends a chance to publish
+            # the freshly-installed payload to remote storage. Default is a
+            # no-op (see PackageRepository.create_artifact). Not called on
+            # dry_run, since nothing was actually installed.
+            self.create_artifact(variant)
+
         return variant
 
     def _copy(self, **kwargs) -> Self:
