@@ -410,7 +410,12 @@ class PackageCache(object):
         th.start()
 
         try:
-            shutil.copytree(variant_root, rootpath)
+            # Read-side hook: delegate the payload copy to the variant's
+            # repository. The default implementation performs the historical
+            # `shutil.copytree(variant.root, rootpath)`, but repository plugins
+            # (e.g. S3, GCS) can override `cache_variant` to pull the payload
+            # from a remote store instead.
+            variant.repository.cache_variant(variant, rootpath)
         finally:
             still_copying = False
 

@@ -12,6 +12,7 @@ from rez.exceptions import ResourceError
 from contextlib import contextmanager
 import threading
 import os.path
+import shutil
 import time
 from typing import Any, Hashable, Iterator, TYPE_CHECKING
 
@@ -512,6 +513,29 @@ class PackageRepository(object):
             str: Path where package's payload should be installed to.
         """
         raise NotImplementedError
+
+    def cache_variant(self, variant, location):
+        """Copy a variant's payload into the local package cache.
+
+        This is an overridable read-side hook, invoked by the package cache
+        when it materializes a variant's payload into the local cache. The
+        default implementation simply copies the variant's on-disk root into
+        the target `location`, which preserves rez's historical behavior for
+        local (filesystem) repositories.
+
+        Repository plugins that store payloads remotely (e.g. S3, GCS) can
+        override this method to pull the payload from their backing store
+        directly into the cache, avoiding the need to first stage it on a
+        shared filesystem. See `rezplugins.package_repository.s3_example` for
+        an illustrative implementation.
+
+        Args:
+            variant (`Variant`): The variant whose payload is being cached.
+            location (str): Destination directory to copy the payload into.
+                This directory must not already exist (it is created by the
+                copy operation).
+        """
+        shutil.copytree(variant.root, location)
 
     def _uid(self) -> tuple:
         """Unique identifier implementation.
